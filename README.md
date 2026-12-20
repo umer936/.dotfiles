@@ -72,6 +72,10 @@ new dotfiles need links created separately.
 The [Docker-to-LXC exporter](https://gist.github.com/umer936/0173a5be42fdea2db3490ae4b70a82f9)
 is maintained as a public gist.
 
+Run `~/.dotfiles/clean_files.sh` in a terminal to preview text files in the
+current directory and choose whether to delete each one. It skips hidden files,
+directories, and symlinks.
+
 ---
 
 ## Display controls
