@@ -2,14 +2,14 @@
 
 set -eu
 
-use_stow=true
-if [ "${1-}" = --no-stow ]; then
+link_files=true
+if [ "${1-}" = --pull-only ]; then
     shift
     if [ "$#" -ne 0 ]; then
-        printf '%s\n' '--no-stow cannot be combined with package names.' >&2
+        printf '%s\n' '--pull-only cannot be combined with package names.' >&2
         exit 2
     fi
-    use_stow=false
+    link_files=false
 elif [ "$#" -eq 0 ]; then
     set -- bash
 fi
@@ -44,6 +44,6 @@ check_clean() {
 check_clean
 git pull --ff-only origin master
 check_clean
-if [ "$use_stow" = true ]; then
-    stow --no-folding --dir=. --target="$HOME" "$@"
+if [ "$link_files" = true ]; then
+    sh "$script_dir/link-dotfiles.sh" "$@"
 fi
