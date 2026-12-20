@@ -56,6 +56,7 @@ alias apts="sudo apt-cache search"
 alias pipUpgrade="pip freeze --user | cut -d'=' -f1 | xargs -n1 pip install -U"
 
 alias startbluetooth="systemctl start bluetooth.service"
+alias deldupes='fdupes -rd'
 
 alias v='f -e vim' # quick opening files with vim
 alias e='f -e zed' # quick opening files with Zed

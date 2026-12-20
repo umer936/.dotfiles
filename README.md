@@ -61,6 +61,9 @@ Run `sh ~/.dotfiles/.bin/sync-dotfiles.sh` from any directory to fast-forward
 names such as `bash zed` to include additional settings. The helper refuses to
 run if the checkout contains staged, modified, untracked, or ignored files; it
 never stashes or removes them. Resolve or move those files before syncing.
+Use `sh ~/.dotfiles/.bin/sync-dotfiles.sh --no-stow` to pull without Stow or
+changing links. Existing symlinks pick up updated files automatically, but
+new dotfiles need links created separately.
 
 ---
 
