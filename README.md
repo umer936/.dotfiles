@@ -61,8 +61,9 @@ unattended-upgrade service, with automatic reboots disabled. These services do
 not perform distribution upgrades. Repository coverage depends on system
 policy; third-party apps and Rust tooling are not necessarily covered. The
 Ubuntu host uses `/etc/apt/apt.conf.d/99zz-dotfiles-security-upgrades` and the
-APT timers; its security-only policy excludes the existing Firefox PPA from
-unattended updates without deleting its configuration. Cosmos uses
+APT timers; `/etc/apt/apt.conf.d/99zzzz-dotfiles-firefox-ppa` also allows
+updates from the Mozilla Team PPA, including non-security releases and other
+installed packages from that PPA. Cosmos uses
 `/etc/dnf/automatic.conf` and `dnf5-automatic.timer`, with security-only updates
 and reboots disabled.
 
