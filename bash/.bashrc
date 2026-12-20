@@ -89,7 +89,6 @@ fi
 # colored GCC warnings and errors
 #export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
 
-
 # Add an "alert" alias for long running commands.  Use like so:
 #   sleep 10; alert
 alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
@@ -115,6 +114,11 @@ fi
 
 if [ -d "$HOME/.cargo/bin" ] ; then
     PATH="$HOME/.cargo/bin:$PATH"
+fi
+
+
+if [ -d "$HOME/Android/Sdk/platform-tools" ] ; then
+    PATH="$HOME/Android/Sdk/platform-tools:$PATH"
 fi
 
 # Remove games from path
@@ -174,24 +178,6 @@ foldfind() {
     #     └─ ignore case
 }
 
-export EMAIL="umer936@gmail.com"
-export DEBFULLNAME="Umer Salman"
-
-#eval "$(_DOITLIVE_COMPLETE=source doitlive)"
-
-# TODO: MOVE THESE TO A .ros_aliases and source in here if path /opt/ros exists (see line 78)
-# export GAZEBO_MODEL_PATH=/media/umer936/0048c298-fac2-41c0-93a9-44888b949733/TAR/ardupilot_gazebo/gazebo_models
-# source /opt/ros/kinetic/setup.bash
-# source ~/catkin_ws/devel/setup.bash
-export PATH=/usr/lib/ccache:$PATH:$HOME/ardupilot/Tools/autotest
-
-eval "$(fasd --init auto)"
-eval "$(thefuck --alias)"
-
-if [ -d "$HOME/Android/Sdk/platform-tools" ] ; then
-    PATH="$HOME/Android/Sdk/platform-tools:$PATH"
-fi
-
 cl() {
     local dir="$1"
     local dir="${dir:=$HOME}"
@@ -202,16 +188,29 @@ cl() {
     fi
 }
 
+export EMAIL="umer936@gmail.com"
+export DEBFULLNAME="Umer Salman"
+
+#eval "$(_DOITLIVE_COMPLETE=source doitlive)"
+
+eval "$(fasd --init auto)"
+
+#eval "$(thefuck --alias)"
 
 _vim_with_fuzzy() {
+    if [[ $# -ne 1 || -z "$1" || "$1" == -* || "$1" == +* ]]; then
+        command vim "$@"
+        return
+    fi
+
     local input="$1"
     local match=$(find . -maxdepth 1 -type f -name "*$input*" | head -n 1)
 
     if [ -n "$match" ]; then
-        vim "$match"
+        command vim "$match"
     else
         echo "No matching file found for '$input'."
-        vim "$input"
+        command vim "$input"
     fi
 }
 

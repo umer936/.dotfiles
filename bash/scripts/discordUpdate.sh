@@ -1,9 +1,10 @@
 #!/bin/bash
 
-# Perform curl to get the final URL
-final_url=$(curl -s -L -o /dev/null -w '%{url_effective}' "https://discord.com/api/download/stable?platform=linux&format=deb")
+set -eu
 
-# Perform wget with the final URL
-wget "$final_url" -P /tmp
+package=$(mktemp "${TMPDIR:-/tmp}/discord-update.XXXXXX")
+trap 'rm -f -- "$package"' EXIT
 
-sudo dpkg -i /tmp/discord-0.0.*.deb
+curl --fail --location --output "$package" \
+    'https://discord.com/api/download/stable?platform=linux&format=deb'
+sudo dpkg -i -- "$package"

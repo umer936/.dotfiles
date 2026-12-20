@@ -1,9 +1,7 @@
 # .dotfiles
 
-This repo contains my personal configuration files (.dotfiles) for Linux. I use [GNU Stow](https://www.gnu.org/software/stow/) to manage them by creating symbolic links to the correct locations.
-
-Example:
-`~/.dotfiles/bash/.bashrc` → `~/.bashrc`
+Personal Linux shell configuration and utilities, with optional GNU Stow
+packages for Bash, Zed, and Sublime Text.
 
 ---
 
@@ -30,24 +28,46 @@ wget http://ftp.gnu.org/gnu/stow/stow-latest.tar.gz
 
 ---
 
-## Usage
+## Setup
 
-### 1. Move files into your dotfiles repo
+`bash/` contains the shell files and scripts, `zed/` disables Zed's client-side
+telemetry, and `sublime/` retains the previous Sublime Text settings. Stow
+creates links without copying the files, so edits to a linked file also change
+this checkout. For example, `bash/.bashrc` is linked to `~/.bashrc`.
 
-```sh
-mkdir -p ~/.dotfiles/path/to/file/
-mv ~/path/to/file ~/.dotfiles/path/to/file/
-```
-
-### 2. Create the symlinks
+Preview the Bash links first, then apply them:
 
 ```sh
-stow -d ~/.dotfiles -t ~ path/to/file/
+stow -n -v -d "$HOME/.dotfiles" -t "$HOME" bash
+stow -d "$HOME/.dotfiles" -t "$HOME" bash
 ```
 
-* `-d`: directory with dotfiles
-* `-t`: target directory (usually `~`)
-* `path/to/file/`: the folder inside your dotfiles repo to link
+Replace `bash` with `zed` or `sublime` to install that package separately; use
+`--no-folding` with `zed` to keep its other settings outside the checkout.
+Stow refuses to overwrite conflicting files: compare and back up any existing
+settings before deciding what to do. Do not use `--adopt` unless you intend to
+move those files into the repository. Disabling Zed's client-side telemetry
+does not disable server-side data associated with optional hosted services.
+
+Stow is optional: manually created symlinks work too, but require maintaining
+each link individually.
+
+---
+
+### Syncing
+
+Run `sh ~/.dotfiles/.bin/sync-dotfiles.sh` from any directory to fast-forward
+`master` from `origin` and stow the `bash` package into `$HOME`. Pass package
+names such as `bash zed` to include additional settings. The helper refuses to
+run if the checkout contains staged, modified, untracked, or ignored files; it
+never stashes or removes them. Resolve or move those files before syncing.
+
+---
+
+## Utilities
+
+The [Docker-to-LXC exporter](https://gist.github.com/umer936/0173a5be42fdea2db3490ae4b70a82f9)
+is maintained as a public gist.
 
 ---
 

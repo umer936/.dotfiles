@@ -3,7 +3,12 @@ alias setbacklight='xbacklight -set'
 alias night='redshift &'
 alias battery='acpi -ib && upower -i /org/freedesktop/UPower/devices/battery_BAT0'
 alias gitpullall='for i in */.git; do ( echo $i; cd $i/..; git pull; ); done'
-alias update='sudo apt update && sudo apt dist-upgrade && rustup update stable && cargo install-update -ag'
+
+alias update='sudo true &&
+  sudo apt update && sudo apt dist-upgrade &&
+  rustup update stable && cargo install-update -ag &&
+  bash "$HOME/.dotfiles/bash/scripts/discordUpdate.sh"'
+
 alias pyclean='find . -name \*.pyc -o -name \*.pyo -o -name __pycache__ -exec rm -rv {} +'
 alias windscribe_start='sudo /etc/init.d/windscribe-cli start && sleep 50 && windscribe connect'
 alias windscribe_end='windscribe disconnect && sleep 20 && sudo /etc/init.d/windscribe-cli stop'
@@ -29,7 +34,6 @@ alias quick_maths='tcalc'
 # Get External IP / local IPs
 alias ip_public='curl ipinfo.io/ip'
 alias ip_local='ip -o -c a | awk "{print \$2, "\t", \$4}" | column -t'
-alias speedtest='wget -O /dev/null http://speedtest.wdc01.softlayer.com/downloads/test10.zip'
 
 alias UTGDrive='google-drive-ocamlfuse -label UTGDrive ~/UTGDrive/'
 alias UTkamek='ssh -X usalman@kamek.ece.utexas.edu'
@@ -54,7 +58,7 @@ alias pipUpgrade="pip freeze --user | cut -d'=' -f1 | xargs -n1 pip install -U"
 alias startbluetooth="systemctl start bluetooth.service"
 
 alias v='f -e vim' # quick opening files with vim
-alias e='f -e subl' # quick opening files with subl
+alias e='f -e zed' # quick opening files with Zed
 alias vid='f -e vlc' # quick opening files with vlc
 alias o='a -e xdg-open' # quick opening files with xdg-open
 

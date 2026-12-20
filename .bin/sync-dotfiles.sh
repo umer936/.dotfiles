@@ -1,46 +1,39 @@
 #!/bin/sh
 
-# sync-dotfiles.sh
-# Reference: https://systemcrafters.net/managing-your-dotfiles/using-gnu-stow/
-# Sync dotfiles repo and ensure that dotfiles are tangled correctly afterward
-# This script should be run from the root of the dotfiles repo
-# This dotfiles repo should be already created and cloned to ~/.dotfiles
-# Make sure to run this script from the correct directory, as it will navigate to the root of the dotfiles repo
+set -eu
 
-
-GREEN='\033[1;32m'
-BLUE='\033[1;34m'
-RED='\033[1;30m'
-NC='\033[0m'
-
-# Navigate to the directory of this script (generally ~/.dotfiles/.bin)
-cd $(dirname $(readlink -f $0))
-cd ..
-
-echo -e "${BLUE}Stashing existing changes...${NC}"
-stash_result=$(git stash push -m "sync-dotfiles: Before syncing dotfiles")
-needs_pop=1
-if [ "$stash_result" = "No local changes to save" ]; then
-    needs_pop=0
+if [ "$#" -eq 0 ]; then
+    set -- bash
 fi
 
-echo -e "${BLUE}Pulling updates from dotfiles repo...${NC}"
-echo
-git pull origin master
-echo
+for package do
+    case "$package" in
+        bash|sublime|zed) ;;
+        *)
+            printf 'Unknown package: %s (choose bash, sublime or zed)\n' "$package" >&2
+            exit 2
+            ;;
+    esac
+done
 
-if [[ $needs_pop -eq 1 ]]; then
-    echo -e "${BLUE}Popping stashed changes...${NC}"
-    echo
-    git stash pop
+script_path=$(readlink -f "$0")
+script_dir=$(dirname "$script_path")
+cd "$script_dir/.."
+
+if [ "$(git symbolic-ref --quiet --short HEAD)" != master ]; then
+    printf '%s\n' 'Sync requires the master branch.' >&2
+    exit 1
 fi
 
-unmerged_files=$(git diff --name-only --diff-filter=U)
-if [[ ! -z $unmerged_files ]]; then
-   echo -e "${RED}The following files have merge conflicts after popping the stash:${NC}"
-   echo
-   printf %"s\n" $unmerged_files  # Ensure newlines are printed
-else
-   # Run stow to ensure all new dotfiles are linked
-   stow .
-fi
+check_clean() {
+    status=$(git status --porcelain --untracked-files=all --ignored)
+    if [ -n "$status" ]; then
+        printf '%s\n' 'Sync requires a clean checkout, including untracked and ignored files:' "$status" >&2
+        exit 1
+    fi
+}
+
+check_clean
+git pull --ff-only origin master
+check_clean
+stow --no-folding --dir=. --target="$HOME" "$@"
