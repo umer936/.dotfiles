@@ -87,6 +87,20 @@ esac
             self.commands(),
         )
 
+    def test_explicit_bash_and_zed_packages(self):
+        result = self.run_sync("bash", "zed")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            f"stow --no-folding --dir=. --target={self.env['HOME']} bash zed",
+            self.commands(),
+        )
+
+    def test_removed_sublime_package_is_rejected_before_sync(self):
+        result = self.run_sync("sublime")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unknown package: sublime (choose bash or zed)", result.stderr)
+        self.assertEqual(self.commands(), [])
+
     def test_failed_pull_does_not_stow(self):
         result = self.run_sync(TEST_PULL_EXIT="1")
         self.assertNotEqual(result.returncode, 0)

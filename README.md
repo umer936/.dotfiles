@@ -1,7 +1,7 @@
 # .dotfiles
 
 Personal Linux shell configuration and utilities, with optional GNU Stow
-packages for Bash, Zed, and Sublime Text.
+packages for Bash and Zed.
 
 ---
 
@@ -30,10 +30,10 @@ wget http://ftp.gnu.org/gnu/stow/stow-latest.tar.gz
 
 ## Setup
 
-`bash/` contains the shell files and scripts, `zed/` disables Zed's client-side
-telemetry, and `sublime/` retains the previous Sublime Text settings. Stow
-creates links without copying the files, so edits to a linked file also change
-this checkout. For example, `bash/.bashrc` is linked to `~/.bashrc`.
+`bash/` contains the shell files and scripts, and `zed/` disables Zed's
+client-side telemetry. Stow creates links without copying the files, so edits to
+a linked file also change this checkout. For example, `bash/.bashrc` is linked
+to `~/.bashrc`.
 
 Preview the Bash links first, then apply them:
 
@@ -42,8 +42,8 @@ stow -n -v -d "$HOME/.dotfiles" -t "$HOME" bash
 stow -d "$HOME/.dotfiles" -t "$HOME" bash
 ```
 
-Replace `bash` with `zed` or `sublime` to install that package separately; use
-`--no-folding` with `zed` to keep its other settings outside the checkout.
+Replace `bash` with `zed` to install that package separately; use `--no-folding`
+with `zed` to keep its other settings outside the checkout.
 Stow refuses to overwrite conflicting files: compare and back up any existing
 settings before deciding what to do. Do not use `--adopt` unless you intend to
 move those files into the repository. Disabling Zed's client-side telemetry

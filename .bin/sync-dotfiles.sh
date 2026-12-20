@@ -16,9 +16,9 @@ fi
 
 for package do
     case "$package" in
-        bash|sublime|zed) ;;
+        bash|zed) ;;
         *)
-            printf 'Unknown package: %s (choose bash, sublime or zed)\n' "$package" >&2
+            printf 'Unknown package: %s (choose bash or zed)\n' "$package" >&2
             exit 2
             ;;
     esac
