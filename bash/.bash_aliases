@@ -4,10 +4,7 @@ alias night='redshift &'
 alias battery='acpi -ib && upower -i /org/freedesktop/UPower/devices/battery_BAT0'
 alias gitpullall='for i in */.git; do ( echo $i; cd $i/..; git pull; ); done'
 
-alias update='sudo true &&
-  sudo apt update && sudo apt dist-upgrade &&
-  rustup update stable && cargo install-update -ag &&
-  bash "$HOME/.dotfiles/bash/scripts/discordUpdate.sh"'
+alias update='sh "$HOME/.dotfiles/bash/scripts/update.sh"'
 
 alias pyclean='find . -name \*.pyc -o -name \*.pyo -o -name __pycache__ -exec rm -rv {} +'
 alias windscribe_start='sudo /etc/init.d/windscribe-cli start && sleep 50 && windscribe connect'
@@ -58,10 +55,18 @@ alias pipUpgrade="pip freeze --user | cut -d'=' -f1 | xargs -n1 pip install -U"
 alias startbluetooth="systemctl start bluetooth.service"
 alias deldupes='fdupes -rd'
 
-alias v='f -e vim' # quick opening files with vim
-alias e='f -e zed' # quick opening files with Zed
-alias vid='f -e vlc' # quick opening files with vlc
-alias o='a -e xdg-open' # quick opening files with xdg-open
+if command -v fasd >/dev/null 2>&1 &&
+  command -v f >/dev/null 2>&1 && command -v a >/dev/null 2>&1; then
+  alias v='f -e vim'
+  alias e='f -e zed'
+  alias vid='f -e vlc'
+  alias o='a -e xdg-open'
+else
+  alias v='vim'
+  alias e='zed'
+  alias vid='vlc'
+  alias o='xdg-open'
+fi
 
 alias windscribe_transmission='windscribe_start && sudo -g vpnroute transmission-gtk'
 

@@ -21,6 +21,13 @@ Existing correct links, including directory links created by Stow, are kept.
 New links point to individual files, so other settings stay outside the
 checkout. Changes through a link also change this checkout.
 
+On a host with its own `.bashrc`, keep that file and source
+`"$HOME/.dotfiles/bash/.bash_shared"` from it for the shared interactive
+aliases and functions. Link `.bash_aliases` separately if it does not already
+exist, and place host-specific overrides after the shared file. Because the
+existing `.bashrc` remains a conflict, use `--pull-only` there when syncing.
+The shared setup uses direct editor commands when `fasd` is unavailable.
+
 Disabling Zed's client-side telemetry does not disable server-side data
 associated with optional hosted services.
 
@@ -41,6 +48,23 @@ home files are untouched.
 ---
 
 ## Utilities
+
+The interactive `update` alias selects `apt-get` on Debian/Ubuntu and `dnf`
+on Fedora-family systems. It updates installed Rust toolchains and Cargo
+packages when their tools are available. An installed Discord Debian package
+uses the existing Discord updater; Discord RPMs are handled by DNF, and an
+installed Discord Flatpak is updated separately. Commands remain interactive
+and failures stop the update.
+
+Configure automatic security updates separately through each system's native
+unattended-upgrade service, with automatic reboots disabled. These services do
+not perform distribution upgrades. Repository coverage depends on system
+policy; third-party apps and Rust tooling are not necessarily covered. The
+Ubuntu host uses `/etc/apt/apt.conf.d/99zz-dotfiles-security-upgrades` and the
+APT timers; its security-only policy excludes the existing Firefox PPA from
+unattended updates without deleting its configuration. Cosmos uses
+`/etc/dnf/automatic.conf` and `dnf5-automatic.timer`, with security-only updates
+and reboots disabled.
 
 The [Docker-to-LXC exporter](https://gist.github.com/umer936/0173a5be42fdea2db3490ae4b70a82f9)
 is maintained as a public gist.

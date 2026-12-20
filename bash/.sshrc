@@ -1,7 +1,7 @@
 echo "Howdy, Umer!"
 
 alias gitpullall='for i in */.git; do ( echo $i; cd $i/..; git pull; ); done'
-alias update='sudo apt update && sudo apt dist-upgrade && rustup update stable && cargo install-update -ag'
+alias update='sh "$HOME/.dotfiles/bash/scripts/update.sh"'
 alias pyclean='find . -name \*.pyc -o -name \*.pyo -o -name __pycache__ -exec rm -rv {} +'
 
 alias df='df -h'

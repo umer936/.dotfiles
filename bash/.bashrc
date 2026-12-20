@@ -30,7 +30,9 @@ shopt -s checkwinsize
 #shopt -s globstar
 
 # make less more friendly for non-text input files, see lesspipe(1)
-[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
+if command -v lesspipe >/dev/null 2>&1; then
+    eval "$(SHELL=/bin/sh lesspipe)"
+fi
 
 # set variable identifying the chroot you work in (used in the prompt below)
 if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
@@ -48,7 +50,7 @@ esac
 #force_color_prompt=yes
 
 if [ -n "$force_color_prompt" ]; then
-    if [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null; then
+    if command -v tput >/dev/null 2>&1 && tput setaf 1 >&/dev/null; then
         # We have color support; assume it's compliant with Ecma-48
         # (ISO/IEC-6429). (Lack of such support is extremely rare, and such
         # a case would tend to support setf rather than setaf.)
@@ -75,7 +77,7 @@ xterm*|rxvt*)
 esac
 
 # enable color support of ls and also add handy aliases
-if [ -x /usr/bin/dircolors ]; then
+if command -v dircolors >/dev/null 2>&1; then
     test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
     alias ls='ls --color=auto'
     #alias dir='dir --color=auto'
@@ -92,15 +94,6 @@ fi
 # Add an "alert" alias for long running commands.  Use like so:
 #   sleep 10; alert
 alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
-
-# Functions used later are defined here
-include () {
-    [[ -f "$1" ]] && source "$1"
-}
-
-tailc () {
-    tail $@ | ccze -A
-}
 
 # set PATH so it includes user's private bin if it exists
 if [ -d "$HOME/bin" ] ; then
@@ -133,12 +126,6 @@ PATH=${PATH/":/usr/local/games"/""}
     grep -v "[?*]" | cut -d " " -f2 | \
     tr ' ' '\n')" scp sftp ssh sshrc
 
-# Alias definitions.
-# You may want to put all your additions into a separate file like
-# ~/.bash_aliases, instead of adding them here directly.
-# See /usr/share/doc/bash-doc/examples in the bash-doc package.
-include ~/.bash_aliases
-
 # enable programmable completion features (you don't need to enable
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
 # sources /etc/bash.bashrc).
@@ -150,68 +137,11 @@ if ! shopt -oq posix; then
   fi
 fi
 
-shopt -s cdspell
-
-mkd() {
-    if [ -n "$*" ]; then
-        mkdir -p "$@"
-        cd "$@" \
-            || exit 1
-    fi
-}
-
-# Search history.
-qh() {
-    #           ┌─ enable colors for pipe
-    #           │  ("--color=auto" enables colors only if
-    #           │  the output is in the terminal)
-    grep --color=always "$*" "$HISTFILE" |       less -RX
-    # display ANSI color escape sequences in raw form ─┘│
-    #       don't clear the screen after quitting less ─┘
-}
-
-
-# Find in files in folder
-foldfind() {
-    grep -ir --color=always "$*" --exclude-dir=".git" --exclude-dir="node_modules" . | less -RX
-    #     │└─ search all files under each directory, recursively
-    #     └─ ignore case
-}
-
-cl() {
-    local dir="$1"
-    local dir="${dir:=$HOME}"
-    if [[ -d "$dir" ]]; then
-        cd "$dir" >/dev/null; ls
-    else
-        echo "bash: cl: $dir: Directory not found"
-    fi
-}
-
-export EMAIL="umer936@gmail.com"
-export DEBFULLNAME="Umer Salman"
-
-#eval "$(_DOITLIVE_COMPLETE=source doitlive)"
-
-eval "$(fasd --init auto)"
-
-#eval "$(thefuck --alias)"
-
-_vim_with_fuzzy() {
-    if [[ $# -ne 1 || -z "$1" || "$1" == -* || "$1" == +* ]]; then
-        command vim "$@"
-        return
-    fi
-
-    local input="$1"
-    local match=$(find . -maxdepth 1 -type f -name "*$input*" | head -n 1)
-
-    if [ -n "$match" ]; then
-        command vim "$match"
-    else
-        echo "No matching file found for '$input'."
-        command vim "$input"
-    fi
-}
-
-alias vim='_vim_with_fuzzy'
+# Load shared aliases and functions from the same package as this file.
+if _dotfiles_bashrc=$(readlink -f -- "${BASH_SOURCE[0]}") &&
+    [ -r "${_dotfiles_bashrc%/*}/.bash_shared" ]; then
+    . "${_dotfiles_bashrc%/*}/.bash_shared"
+else
+    printf '%s\n' 'Shared Bash configuration could not be found.' >&2
+fi
+unset _dotfiles_bashrc

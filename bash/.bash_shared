@@ -1,0 +1,97 @@
+# Shared interactive Bash customizations; host-specific settings can follow.
+case $- in
+    *i*) ;;
+    *) return ;;
+esac
+
+include () {
+    [[ -f "$1" ]] && source "$1"
+}
+
+tailc () {
+    tail $@ | ccze -A
+}
+
+if [ -d "$HOME/.cargo/bin" ]; then
+    case ":$PATH:" in
+        *":$HOME/.cargo/bin:"*) ;;
+        *) PATH="$HOME/.cargo/bin:$PATH" ;;
+    esac
+fi
+if [ -d "$HOME/Android/Sdk/platform-tools" ]; then
+    case ":$PATH:" in
+        *":$HOME/Android/Sdk/platform-tools:"*) ;;
+        *) PATH="$HOME/Android/Sdk/platform-tools:$PATH" ;;
+    esac
+fi
+export PATH
+
+#eval "$(_DOITLIVE_COMPLETE=source doitlive)"
+
+if command -v fasd >/dev/null 2>&1; then
+    eval "$(fasd --init auto)"
+fi
+
+#eval "$(thefuck --alias)"
+
+include ~/.bash_aliases
+
+shopt -s cdspell
+
+mkd() {
+    if [ -n "$*" ]; then
+        mkdir -p "$@"
+        cd "$@" \
+            || exit 1
+    fi
+}
+
+# Search history.
+qh() {
+    #           ┌─ enable colors for pipe
+    #           │  ("--color=auto" enables colors only if
+    #           │  the output is in the terminal)
+    grep --color=always "$*" "$HISTFILE" |       less -RX
+    # display ANSI color escape sequences in raw form ─┘│
+    #       don't clear the screen after quitting less ─┘
+}
+
+
+# Find in files in folder
+foldfind() {
+    grep -ir --color=always "$*" --exclude-dir=".git" --exclude-dir="node_modules" . | less -RX
+    #     │└─ search all files under each directory, recursively
+    #     └─ ignore case
+}
+
+cl() {
+    local dir="$1"
+    local dir="${dir:=$HOME}"
+    if [[ -d "$dir" ]]; then
+        cd "$dir" >/dev/null; ls
+    else
+        echo "bash: cl: $dir: Directory not found"
+    fi
+}
+
+export EMAIL="umer936@gmail.com"
+export DEBFULLNAME="Umer Salman"
+
+_vim_with_fuzzy() {
+    if [[ $# -ne 1 || -z "$1" || "$1" == -* || "$1" == +* ]]; then
+        command vim "$@"
+        return
+    fi
+
+    local input="$1"
+    local match=$(find . -maxdepth 1 -type f -name "*$input*" | head -n 1)
+
+    if [ -n "$match" ]; then
+        command vim "$match"
+    else
+        echo "No matching file found for '$input'."
+        command vim "$input"
+    fi
+}
+
+alias vim='_vim_with_fuzzy'
